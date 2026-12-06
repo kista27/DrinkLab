@@ -80,9 +80,23 @@ function ItemDialog({ item, onClose, onAdd, returnFocus }: {
 }
 
 export function MenuList() {
+  const [currentCategory, setCurrentCategory] = useState<MenuItem["category"]>(categories[0].id);
   const [selection, setSelection] = useState<{ item: MenuItem; trigger: HTMLButtonElement }>();
   const [notice, setNotice] = useState<{ text: string; success: boolean; id: number }>();
   const { ready, add, count, total } = useOrder();
+
+  useEffect(() => {
+    function syncCategory() {
+      const target = window.location.hash.slice(1);
+      const category = categories.find(({ id }) => id === target)?.id
+        ?? items.find(({ id }) => id === target)?.category;
+      setCurrentCategory(category ?? categories[0].id);
+    }
+
+    syncCategory();
+    window.addEventListener("hashchange", syncCategory);
+    return () => window.removeEventListener("hashchange", syncCategory);
+  }, []);
 
   useEffect(() => {
     if (!notice) return;
@@ -107,7 +121,9 @@ export function MenuList() {
   return (
     <>
       <nav className="menu-categories" aria-label="Категории меню">
-        {categories.map(({ id, name }) => <a key={id} href={`#${id}`} className="nav-link">{name}</a>)}
+        {categories.map(({ id, name }) => (
+          <a key={id} href={`#${id}`} className="button button-outline" aria-current={currentCategory === id ? "location" : undefined}>{name}</a>
+        ))}
       </nav>
       <div className="catalog" data-assumed>
         {categories.map((category) => (

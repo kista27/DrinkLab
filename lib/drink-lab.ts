@@ -1,20 +1,21 @@
 import { items } from "./menu";
 
 const drinkStyles = [
-  { id: "cardamom-latte", image: "01-cardamom-latte.webp", tint: "#edc2a2", ink: "#4b251e" },
-  { id: "cherry-cold-brew", image: "02-cherry-cold-brew.webp", tint: "#eca8bd", ink: "#4d2039" },
-  { id: "sencha", image: "03-sencha.webp", tint: "#c5d99e", ink: "#283c20" },
-  { id: "americano", image: "04-americano.webp", tint: "#e5ad87", ink: "#482318" },
-  { id: "hibiscus", image: "05-hibiscus.webp", tint: "#e49993", ink: "#4e2023" },
+  { id: "cardamom-latte", image: "01-cardamom-latte.webp", theme: "orange" },
+  { id: "cherry-cold-brew", image: "02-cherry-cold-brew.webp", theme: "rose" },
+  { id: "sencha", image: "03-sencha.webp", theme: "lime" },
+  { id: "americano", image: "04-americano.webp", theme: "violet" },
+  { id: "hibiscus", image: "05-hibiscus.webp", theme: "red" },
 ] as const;
 
 export const labDrinks = drinkStyles.map(({ id, ...style }) => {
   const item = items.find((drink) => drink.id === id);
-  if (!item) throw new Error(`Missing menu item for DRINK LAB: ${id}`);
+  if (!item) throw new Error(`Missing menu item for DrinkLab: ${id}`);
   return { ...style, name: item.name, description: item.description };
 });
 
 export const labImageSize = 820;
+export const themeStorageKey = "drinklab:theme:v1";
 export const turnStep = 360 / labDrinks.length;
 export const holdDuration = 1400;
 export const turnDuration = 500;

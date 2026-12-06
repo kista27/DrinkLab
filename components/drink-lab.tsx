@@ -1,14 +1,12 @@
 "use client";
 
-import "@fontsource/dela-gothic-one/latin-400.css";
-import "@fontsource-variable/archivo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import {
   holdDuration, indexForStep, labDrinks, labImageSize, nearestStep, orbitPoses,
-  reducedHoldDuration, turnAngles, turnDuration, turnEasing, turnStep,
+  reducedHoldDuration, themeStorageKey, turnAngles, turnDuration, turnEasing, turnStep,
 } from "@/lib/drink-lab";
 import { publicAsset } from "@/lib/public-asset";
 import { CartLink } from "./cart-link";
@@ -32,15 +30,10 @@ const countLabel = (index: number) => String(index).padStart(2, "0");
 
 export function DrinkLab() {
   const [active, setActive] = useState(0);
-  const [caption, setCaption] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [ready, setReady] = useState(false);
   const [reduced, setReduced] = useState(false);
   const carousel = useRef<HTMLElement>(null);
-  const captionIndex = useRef(0);
-  const copy = useRef<HTMLDivElement>(null);
-  const captionMotion = useRef<Animation | null>(null);
-  const captionTimer = useRef<number | null>(null);
   const texture = useRef<HTMLDivElement>(null);
   const vessels = useRef<(HTMLButtonElement | null)[]>([]);
   const angle = useRef(0);
@@ -81,52 +74,16 @@ export function DrinkLab() {
     return start + (end - start) * (frame - index);
   }
 
-  function setVisibleCaption(index: number) {
-    captionIndex.current = index;
-    setCaption(index);
-  }
+  useLayoutEffect(() => {
+    const savedTheme = document.documentElement.dataset.drinkTheme;
+    const savedIndex = labDrinks.findIndex(({ theme }) => theme === savedTheme);
+    if (savedIndex < 1) return;
 
-  function cancelCaptionMotion() {
-    if (captionTimer.current !== null) window.clearTimeout(captionTimer.current);
-    captionTimer.current = null;
-    captionMotion.current?.cancel();
-    captionMotion.current = null;
-  }
-
-  function changeCaption(index: number, animate: boolean) {
-    const element = copy.current;
-    if (!element || !animate) {
-      cancelCaptionMotion();
-      setVisibleCaption(index);
-      return;
-    }
-
-    const current = getComputedStyle(element);
-    const start = { opacity: Number(current.opacity), transform: current.transform };
-    const finish = { opacity: 1, transform: "translateY(0)" };
-    cancelCaptionMotion();
-
-    const needsSwap = captionIndex.current !== index;
-    const animation = element.animate(needsSwap ? [
-      start,
-      { opacity: 0, transform: "translateY(-8px)", offset: 0.49 },
-      { opacity: 0, transform: "translateY(8px)", offset: 0.51 },
-      finish,
-    ] : [start, finish], {
-      duration: needsSwap ? turnDuration : turnDuration / 2,
-      easing: "linear",
-    });
-    captionMotion.current = animation;
-    if (needsSwap) {
-      captionTimer.current = window.setTimeout(() => {
-        captionTimer.current = null;
-        setVisibleCaption(index);
-      }, turnDuration / 2);
-    }
-    animation.onfinish = () => {
-      if (captionMotion.current === animation) captionMotion.current = null;
-    };
-  }
+    const step = nearestStep(savedIndex, 0);
+    targetStep.current = step;
+    draw(-step * turnStep);
+    setActive(savedIndex);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -138,7 +95,6 @@ export function DrinkLab() {
         const destination = spin.current.target;
         cancelSpin();
         draw(destination);
-        changeCaption(indexForStep(targetStep.current), false);
       }
     }
 
@@ -157,7 +113,6 @@ export function DrinkLab() {
       mounted = false;
       preference.removeEventListener("change", updatePreference);
       cancelSpin();
-      cancelCaptionMotion();
       if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
     };
   }, []);
@@ -201,9 +156,18 @@ export function DrinkLab() {
     const canAnimate = !reducedMotion.current && Math.abs(to - from) >= 0.1 && Boolean(texture.current?.animate);
     targetStep.current = step;
     setActive(next);
+    const theme = labDrinks[next].theme;
+    const root = document.documentElement;
+    if (root.dataset.drinkTheme !== theme) {
+      root.dataset.drinkTheme = theme;
+      try {
+        localStorage.setItem(themeStorageKey, theme);
+      } catch {
+        // The current theme remains active when browser storage is unavailable.
+      }
+    }
     cancelSpin();
     draw(from);
-    changeCaption(next, canAnimate);
 
     if (!canAnimate || !texture.current) {
       draw(to);
@@ -329,15 +293,9 @@ export function DrinkLab() {
   return (
     <section
       ref={carousel} className={styles.lab} aria-roledescription="карусель" aria-labelledby="drink-lab-title"
-      style={{ "--lab-ink": labDrinks[active].ink } as CSSProperties}
       onKeyDown={onKeyDown}
     >
       <a className="skip-link" href="#signature">К содержанию сайта</a>
-      <div className={styles.tints} aria-hidden="true">
-        {labDrinks.map(({ image, tint }, index) => (
-          <div key={image} className={styles.tint} style={{ backgroundColor: tint }} data-active={index === active} />
-        ))}
-      </div>
       <div className={styles.field} aria-hidden="true" />
       <nav className={styles.navigation} aria-label="Основная навигация">
         <Link className={styles.corner} href="/menu/" aria-label="Меню"><Menu size={23} strokeWidth={1.6} aria-hidden="true" /></Link>
@@ -392,19 +350,19 @@ export function DrinkLab() {
         </div>
 
         <div className={styles.panel}>
-          <h1 className={styles.title} id="drink-lab-title">Drink <span>Lab</span></h1>
+          <h1 className={styles.title} id="drink-lab-title" aria-label="DrinkLab">Drink<span>Lab</span></h1>
           <div className={styles.selection}>
-            <p className={styles.eyebrow}>Coffee &amp; Tea</p>
-            <div className={styles.copy} ref={copy}>
+            <p className={styles.eyebrow}>Кофейня в Петербурге</p>
+            <div className={styles.copy}>
               {labDrinks.map(({ name, description }, index) => (
-                <div className={styles.details} key={name} data-active={index === caption} aria-hidden={index !== caption}>
-                  <h2>{name}</h2>
-                  <p>{description}</p>
+                <div className={styles.details} key={name} data-active={index === active} aria-hidden={index !== active}>
+                  <p className={styles.drinkName}>{name}</p>
+                  <p className={styles.drinkDescription}>{description}</p>
                 </div>
               ))}
             </div>
 
-            <Link className={styles.menuLink} href="/menu/">Открыть меню <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <Link className={`button button-primary ${styles.menuLink}`} href="/menu/">Открыть меню <ArrowUpRight size={17} aria-hidden="true" /></Link>
             <div className={styles.controls}>
               <button className={styles.control} type="button" aria-label="Предыдущий напиток" onClick={() => move(-1)}>
                 <ArrowLeft size={19} strokeWidth={1.7} aria-hidden="true" />
@@ -419,7 +377,7 @@ export function DrinkLab() {
               <button className={styles.control} type="button" aria-label="Следующий напиток" onClick={() => move(1)}>
                 <ArrowRight size={19} strokeWidth={1.7} aria-hidden="true" />
               </button>
-              <p className={styles.counter} aria-hidden="true">{countLabel(caption + 1)} / {countLabel(labDrinks.length)}</p>
+              <p className={styles.counter} aria-hidden="true">{countLabel(active + 1)} / {countLabel(labDrinks.length)}</p>
             </div>
           </div>
         </div>
@@ -427,7 +385,7 @@ export function DrinkLab() {
         <div className={styles.cinnamon} style={{ backgroundImage: `url(${publicAsset("/images/drink-lab/cinnamon.webp")})` }} aria-hidden="true" />
         <div className={styles.citrus} style={{ backgroundImage: `url(${publicAsset("/images/drink-lab/citrus.webp")})` }} aria-hidden="true" />
         <a className={styles.downLink} href="#signature" aria-label="К авторским напиткам"><ArrowDown size={18} aria-hidden="true" /></a>
-        <p className="sr-only" aria-live={playing ? "off" : "polite"} aria-atomic="true">{`${labDrinks[caption].name}, ${caption + 1} из ${labDrinks.length}`}</p>
+        <p className="sr-only" aria-live={playing ? "off" : "polite"} aria-atomic="true">{`${labDrinks[active].name}, ${active + 1} из ${labDrinks.length}`}</p>
       </div>
     </section>
   );

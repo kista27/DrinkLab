@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MapPin, Plus } from "lucide-react";
+import { ArrowUpRight, MapPin, Plus } from "lucide-react";
 import { DrinkLab } from "@/components/drink-lab";
 import { OpeningStatus } from "@/components/opening-status";
 import { schedule } from "@/lib/hours";
@@ -9,8 +9,8 @@ import { formatPrice, signatureDrinks } from "@/lib/menu";
 import { publicAsset } from "@/lib/public-asset";
 
 export const metadata: Metadata = {
-  title: { absolute: "DRINK LAB — кофе и чай" },
-  description: "Пять напитков на мраморном кольце DRINK LAB. Меню и заказ на самовывоз.",
+  title: { absolute: "DrinkLab — кофе и чай в Петербурге" },
+  description: "Пять напитков на мраморном кольце DrinkLab. Меню и заказ на самовывоз.",
 };
 
 export default function Home() {
@@ -22,7 +22,7 @@ export default function Home() {
         <div className="shell wrap">
           <div className="section-heading">
             <h2>Авторские напитки</h2>
-            <Link className="text-action" href="/menu/">Всё меню <ArrowRight size={19} aria-hidden="true" /></Link>
+            <Link className="button button-outline" href="/menu/">Всё меню <ArrowUpRight size={18} aria-hidden="true" /></Link>
           </div>
           <div className="signature-grid">
             {signatureDrinks.map(({ id, name, description, photo, price, portion }) => (
@@ -35,7 +35,7 @@ export default function Home() {
                   </summary>
                   <div className="drink-description">
                     <p>{description}</p>
-                    <Link className="text-action" href={`/menu/#${id}`}>Выбрать в меню <ArrowRight size={17} aria-hidden="true" /></Link>
+                    <Link className="button button-outline" href={`/menu/#${id}`}>Выбрать в меню <ArrowUpRight size={17} aria-hidden="true" /></Link>
                   </div>
                 </details>
               </article>
@@ -50,7 +50,7 @@ export default function Home() {
             <Image src={publicAsset("/images/window.webp")} alt="Деревянный стол и мягкая скамья у окна кофейни" fill sizes="(max-width: 820px) 100vw, 58vw" />
           </div>
           <div className="cafe-copy">
-            <h2>Место<br /> у окна</h2>
+            <h2>Место у окна</h2>
             <p>Утром печём круассаны и настраиваем эспрессо. В солнечный день свет ложится прямо на столы вдоль окна.</p>
           </div>
           <div className="pour-photo photo-frame">

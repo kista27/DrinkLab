@@ -8,13 +8,7 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/archivo':
-        specifier: 5.3.1
-        version: 5.3.1
       '@fontsource-variable/golos-text':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource-variable/playfair-display':
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/dela-gothic-one':
@@ -61,14 +55,8 @@ packages:
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
-  '@fontsource-variable/archivo@5.3.1':
-    resolution: {integrity: sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==}
-
   '@fontsource-variable/golos-text@5.3.1':
     resolution: {integrity: sha512-ECpitUEGUqJyKxKO3J3ZAMLcJ4oQmhDBamWTQ4bXgjiuKDJ8+8QsX97CdvDa8SoTGYMAz6YxSRweCnoh8xfgrA==}
-
-  '@fontsource-variable/playfair-display@5.3.1':
-    resolution: {integrity: sha512-mdMgIReoDsChVlJ+HMEVLtSV0TdeMA0mCQxmMuBZhPQvJ2Cz92swOUx7L+f7tgZBj+iJF51auwTsAoItvL+ehw==}
 
   '@fontsource/dela-gothic-one@5.3.1':
     resolution: {integrity: sha512-jJ64Gbz6Ta946h746y+zgSHZob1IShyQXSMaggWLtWVtFO2A7sffWSgDrPOID/+fhjO/erLjcxNM+4OW1sfeMQ==}
@@ -696,11 +684,7 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@fontsource-variable/archivo@5.3.1': {}
-
   '@fontsource-variable/golos-text@5.3.1': {}
-
-  '@fontsource-variable/playfair-display@5.3.1': {}
 
   '@fontsource/dela-gothic-one@5.3.1': {}
 

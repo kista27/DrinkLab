@@ -30,7 +30,7 @@ function CartContents() {
           );
         })}
       </ul>
-      <Link className="text-action" href="/menu/"><ArrowLeft size={17} aria-hidden="true" /> Вернуться в меню</Link>
+      <Link className="checkout-back" href="/menu/"><ArrowLeft size={16} aria-hidden="true" /> Вернуться в меню</Link>
     </section>
   );
 }
@@ -126,7 +126,7 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
         <div className="checkout-total"><span>Итого</span><strong>{formatPrice(receipt.total)}</strong></div>
         <p className="demo-note">Демонстрационный чек · без оплаты</p>
       </div>
-      <Link href="/menu/" className="text-action" onClick={resetReceipt}>Собрать новый заказ <ArrowUpRight size={17} aria-hidden="true" /></Link>
+      <Link href="/menu/" className="button button-outline" onClick={resetReceipt}>Собрать новый заказ <ArrowUpRight size={17} aria-hidden="true" /></Link>
     </section>
   );
 }
@@ -137,7 +137,7 @@ export function Checkout() {
 
   return (
     <>
-      <div className="page-intro" data-enter><h1>Заказ на самовывоз</h1></div>
+      <div className="page-intro" data-enter><h1>Ваш заказ</h1></div>
       {!ready ? <p className="loading-order" role="status">Загружаем корзину…</p> : lines.length > 0 ? (
         <div className="checkout-grid"><CartContents /><PickupForm /></div>
       ) : (

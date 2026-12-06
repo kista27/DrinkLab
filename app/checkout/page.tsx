@@ -4,7 +4,7 @@ import { Checkout } from "@/components/checkout";
 
 export const metadata: Metadata = {
   title: "Заказ на самовывоз",
-  description: "Корзина и время выдачи демозаказа в кофейне «Косой свет».",
+  description: "Корзина и время выдачи демозаказа в кофейне DrinkLab.",
   robots: { index: false },
 };
 
