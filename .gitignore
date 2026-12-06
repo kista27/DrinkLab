@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.taste-skill/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+/0[1-5]-*.png
+/recording_*.mp4
