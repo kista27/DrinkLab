@@ -80,22 +80,22 @@ function ItemDialog({ item, onClose, onAdd, returnFocus }: {
 }
 
 export function MenuList() {
-  const [currentCategory, setCurrentCategory] = useState<MenuItem["category"]>(categories[0].id);
+  const [anchor, setAnchor] = useState("");
   const [selection, setSelection] = useState<{ item: MenuItem; trigger: HTMLButtonElement }>();
   const [notice, setNotice] = useState<{ text: string; success: boolean; id: number }>();
   const { ready, add, count, total } = useOrder();
+  const currentCategory = categories.find(({ id }) => id === anchor)?.id
+    ?? items.find(({ id }) => id === anchor)?.category
+    ?? categories[0].id;
 
   useEffect(() => {
-    function syncCategory() {
-      const target = window.location.hash.slice(1);
-      const category = categories.find(({ id }) => id === target)?.id
-        ?? items.find(({ id }) => id === target)?.category;
-      setCurrentCategory(category ?? categories[0].id);
+    function syncAnchor() {
+      setAnchor(window.location.hash.slice(1));
     }
 
-    syncCategory();
-    window.addEventListener("hashchange", syncCategory);
-    return () => window.removeEventListener("hashchange", syncCategory);
+    syncAnchor();
+    window.addEventListener("hashchange", syncAnchor);
+    return () => window.removeEventListener("hashchange", syncAnchor);
   }, []);
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export function MenuList() {
             <h2 id={`heading-${category.id}`}>{category.name}</h2>
             <ul className="menu-list">
               {items.filter(({ category: itemCategory }) => itemCategory === category.id).map((item) => (
-                <li className="menu-item" key={item.id} id={item.id}>
+                <li className="menu-item" key={item.id} id={item.id} data-highlighted={item.id === anchor || undefined}>
                   {item.photo && <div className="menu-thumb photo-frame"><Image src={publicAsset(item.photo.src)} alt="" fill sizes="110px" /></div>}
                   <div className="item-copy">
                     <h3>{item.name}</h3>

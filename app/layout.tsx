@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource/dela-gothic-one/latin-400.css";
 import "@fontsource-variable/golos-text";
 import { OrderProvider } from "@/components/order-provider";
-import { SiteFooter } from "@/components/site-shell";
+import { SiteSidebar } from "@/components/site-shell";
 import { labDrinks, themeStorageKey } from "@/lib/drink-lab";
 import "./globals.css";
 
@@ -39,8 +39,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <OrderProvider>
-          {children}
-          <SiteFooter />
+          <a className="skip-link" href="#main">К содержанию</a>
+          <div className="site-frame">
+            <SiteSidebar />
+            <main className="site-content" id="main" tabIndex={-1}>{children}</main>
+          </div>
         </OrderProvider>
       </body>
     </html>

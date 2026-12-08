@@ -1,36 +1,34 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import { drinkLabPanelId } from "@/lib/drink-lab";
 import { CartLink } from "./cart-link";
 
-export function SiteHeader() {
-  return (
-    <header className="site-header nav">
-      <a className="skip-link" href="#main">К содержанию</a>
-      <div className="shell wrap header-layout">
-        <Link className="wordmark" href="/" aria-label="DrinkLab — главная">DrinkLab</Link>
-        <nav className="header-nav" aria-label="Основная навигация">
-          <Link className="nav-link" href="/menu/">Меню</Link>
-          <Link className="nav-link" href="/#visit">Как найти</Link>
-        </nav>
-        <CartLink />
-      </div>
-    </header>
-  );
-}
+const pages = [
+  { href: "/menu/", label: "Меню" },
+  { href: "/about/", label: "О нас" },
+] as const;
 
-export function SiteFooter() {
+export function SiteSidebar() {
+  const pathname = usePathname().replace(/\/$/, "");
+
   return (
-    <footer className="site-footer closing">
-      <div className="shell wrap footer-layout">
-        <div>
-          <Link className="wordmark" href="/">DrinkLab</Link>
-          <p>Спешелти-кофейня на Петроградской стороне</p>
-        </div>
-        <nav aria-label="Навигация в подвале">
-          <Link className="nav-link" href="/menu/">Меню</Link>
-          <Link className="nav-link" href="/#visit">Как найти</Link>
-        </nav>
-        <p className="footer-note">Демонстрационный сайт вымышленной кофейни.</p>
+    <aside className="site-sidebar" aria-label="DrinkLab">
+      <div className="sidebar-brand">
+        <Link className="wordmark" href="/" aria-label="DrinkLab — главная" aria-current={pathname === "" ? "page" : undefined}>DrinkLab</Link>
+        <p>Кофейня в Петербурге</p>
       </div>
-    </footer>
+      <nav className="sidebar-nav" aria-label="Основная навигация">
+        {pages.map(({ href, label }) => (
+          <Link className="sidebar-link" key={href} href={href} aria-current={pathname === href.slice(0, -1) ? "page" : undefined}>
+            {label}<ArrowRight size={19} aria-hidden="true" />
+          </Link>
+        ))}
+        <CartLink current={pathname === "/checkout"} />
+      </nav>
+      <div id={drinkLabPanelId} className="sidebar-content" />
+    </aside>
   );
 }

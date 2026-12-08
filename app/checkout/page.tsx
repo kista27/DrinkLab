@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/site-shell";
 import { Checkout } from "@/components/checkout";
 
 export const metadata: Metadata = {
@@ -10,11 +9,8 @@ export const metadata: Metadata = {
 
 export default function CheckoutPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="shell inner-page checkout-page" id="main" tabIndex={-1}>
-        <Checkout />
-      </main>
-    </>
+    <div className="shell inner-page checkout-page">
+      <Checkout />
+    </div>
   );
 }

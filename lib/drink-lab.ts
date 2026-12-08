@@ -11,10 +11,11 @@ const drinkStyles = [
 export const labDrinks = drinkStyles.map(({ id, ...style }) => {
   const item = items.find((drink) => drink.id === id);
   if (!item) throw new Error(`Missing menu item for DrinkLab: ${id}`);
-  return { ...style, name: item.name, description: item.description };
+  return { id, ...style, name: item.name, description: item.description };
 });
 
 export const labImageSize = 820;
+export const drinkLabPanelId = "drink-lab-panel";
 export const themeStorageKey = "drinklab:theme:v1";
 export const turnStep = 360 / labDrinks.length;
 export const holdDuration = 1400;

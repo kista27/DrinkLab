@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import {
-  holdDuration, indexForStep, labDrinks, labImageSize, nearestStep, orbitPoses,
+  drinkLabPanelId, holdDuration, indexForStep, labDrinks, labImageSize, nearestStep, orbitPoses,
   reducedHoldDuration, themeStorageKey, turnAngles, turnDuration, turnEasing, turnStep,
 } from "@/lib/drink-lab";
 import { publicAsset } from "@/lib/public-asset";
-import { CartLink } from "./cart-link";
 import styles from "./drink-lab.module.css";
 
 type Spin = { animations: Animation[]; angles: number[]; target: number };
@@ -30,6 +30,7 @@ const countLabel = (index: number) => String(index).padStart(2, "0");
 
 export function DrinkLab() {
   const [active, setActive] = useState(0);
+  const [sidebarSlot, setSidebarSlot] = useState<HTMLElement | null>(null);
   const [playing, setPlaying] = useState(true);
   const [ready, setReady] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -75,6 +76,7 @@ export function DrinkLab() {
   }
 
   useLayoutEffect(() => {
+    setSidebarSlot(document.getElementById(drinkLabPanelId));
     const savedTheme = document.documentElement.dataset.drinkTheme;
     const savedIndex = labDrinks.findIndex(({ theme }) => theme === savedTheme);
     if (savedIndex < 1) return;
@@ -292,101 +294,97 @@ export function DrinkLab() {
 
   return (
     <section
-      ref={carousel} className={styles.lab} aria-roledescription="карусель" aria-labelledby="drink-lab-title"
+      ref={carousel} className={styles.lab} data-drink-lab aria-roledescription="карусель" aria-labelledby="drink-lab-title"
       onKeyDown={onKeyDown}
     >
-      <a className="skip-link" href="#signature">К содержанию сайта</a>
+      <h1 className="sr-only" id="drink-lab-title">DrinkLab — кофе и чай</h1>
       <div className={styles.field} aria-hidden="true" />
-      <nav className={styles.navigation} aria-label="Основная навигация">
-        <Link className={styles.corner} href="/menu/" aria-label="Меню"><Menu size={23} strokeWidth={1.6} aria-hidden="true" /></Link>
-        <CartLink className={styles.corner} />
-      </nav>
-      <div className={styles.layout}>
-        <div
-          className={styles.stage}
-          onPointerDown={startDrag}
-          onPointerMove={updateDrag}
-          onPointerUp={(event) => stopDrag(event, true)}
-          onPointerCancel={(event) => stopDrag(event, false)}
-          onLostPointerCapture={(event) => stopDrag(event, false)}
-          onPointerLeave={(event) => { if (drag.current?.startAngle === null) stopDrag(event, false); }}
-          onClickCapture={(event) => {
-            if (wasDragged.current && event.detail > 0) {
-              event.preventDefault();
-              event.stopPropagation();
-              wasDragged.current = false;
-            }
-          }}
-        >
-          <div className={styles.platform} aria-hidden="true">
-            <div className={styles.platformRim} />
-            <div className={styles.platformFace}>
-              <div ref={texture} className={styles.marble} style={{ backgroundImage: `url(${publicAsset("/images/drink-lab/marble.webp")})` }} />
-            </div>
-          </div>
-          {labDrinks.map(({ image, name }, index) => (
-            <button
-              ref={(element) => { vessels.current[index] = element; }}
-              className={styles.vessel}
-              type="button"
-              key={image}
-              tabIndex={-1}
-              aria-label={`Поставить на передний план: ${name}`}
-              aria-pressed={index === active}
-              style={initialPoses[index]}
-              onClick={() => choose(index)}
-            >
-              <Image
-                src={publicAsset(`/images/drink-lab/top-view/${image}`)}
-                alt=""
-                width={labImageSize}
-                height={labImageSize}
-                preload={index === 0}
-                loading={index === 0 ? undefined : "eager"}
-                draggable={false}
-              />
-            </button>
-          ))}
-        </div>
-
-        <div className={styles.panel}>
-          <h1 className={styles.title} id="drink-lab-title" aria-label="DrinkLab">Drink<span>Lab</span></h1>
-          <div className={styles.selection}>
-            <p className={styles.eyebrow}>Кофейня в Петербурге</p>
-            <div className={styles.copy}>
-              {labDrinks.map(({ name, description }, index) => (
-                <div className={styles.details} key={name} data-active={index === active} aria-hidden={index !== active}>
-                  <p className={styles.drinkName}>{name}</p>
-                  <p className={styles.drinkDescription}>{description}</p>
-                </div>
-              ))}
-            </div>
-
-            <Link className={`button button-primary ${styles.menuLink}`} href="/menu/">Открыть меню <ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <div className={styles.controls}>
-              <button className={styles.control} type="button" aria-label="Предыдущий напиток" onClick={() => move(-1)}>
-                <ArrowLeft size={19} strokeWidth={1.7} aria-hidden="true" />
-              </button>
-              <button
-                className={styles.control} type="button"
-                aria-label={playing ? "Приостановить карусель" : "Запустить карусель"}
-                onClick={() => setPlaying(!playing)}
-              >
-                {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
-              </button>
-              <button className={styles.control} type="button" aria-label="Следующий напиток" onClick={() => move(1)}>
-                <ArrowRight size={19} strokeWidth={1.7} aria-hidden="true" />
-              </button>
-              <p className={styles.counter} aria-hidden="true">{countLabel(active + 1)} / {countLabel(labDrinks.length)}</p>
-            </div>
+      <div
+        className={styles.stage}
+        onPointerDown={startDrag}
+        onPointerMove={updateDrag}
+        onPointerUp={(event) => stopDrag(event, true)}
+        onPointerCancel={(event) => stopDrag(event, false)}
+        onLostPointerCapture={(event) => stopDrag(event, false)}
+        onPointerLeave={(event) => { if (drag.current?.startAngle === null) stopDrag(event, false); }}
+        onClickCapture={(event) => {
+          if (wasDragged.current && event.detail > 0) {
+            event.preventDefault();
+            event.stopPropagation();
+            wasDragged.current = false;
+          }
+        }}
+      >
+        <div className={styles.platform} aria-hidden="true">
+          <div className={styles.platformRim} />
+          <div className={styles.platformFace}>
+            <div ref={texture} className={styles.marble} style={{ backgroundImage: `url(${publicAsset("/images/drink-lab/marble.webp")})` }} />
           </div>
         </div>
-
-        <div className={styles.cinnamon} style={{ backgroundImage: `url(${publicAsset("/images/drink-lab/cinnamon.webp")})` }} aria-hidden="true" />
-        <div className={styles.citrus} style={{ backgroundImage: `url(${publicAsset("/images/drink-lab/citrus.webp")})` }} aria-hidden="true" />
-        <a className={styles.downLink} href="#signature" aria-label="К авторским напиткам"><ArrowDown size={18} aria-hidden="true" /></a>
-        <p className="sr-only" aria-live={playing ? "off" : "polite"} aria-atomic="true">{`${labDrinks[active].name}, ${active + 1} из ${labDrinks.length}`}</p>
+        {labDrinks.map(({ image, name }, index) => (
+          <button
+            ref={(element) => { vessels.current[index] = element; }}
+            className={styles.vessel}
+            type="button"
+            key={image}
+            tabIndex={-1}
+            aria-label={`Поставить на передний план: ${name}`}
+            aria-pressed={index === active}
+            style={initialPoses[index]}
+            onClick={() => choose(index)}
+          >
+            <Image
+              src={publicAsset(`/images/drink-lab/top-view/${image}`)}
+              alt=""
+              width={labImageSize}
+              height={labImageSize}
+              preload={index === 0}
+              loading={index === 0 ? undefined : "eager"}
+              draggable={false}
+            />
+          </button>
+        ))}
       </div>
+
+      {sidebarSlot && createPortal(
+        <section className={styles.selection} aria-label="Активный напиток">
+          <div className={styles.copy}>
+            {labDrinks.map(({ name, description }, index) => (
+              <div className={styles.details} key={name} data-active={index === active} aria-hidden={index !== active}>
+                <p className={styles.drinkName}>{name}</p>
+                <p className={styles.drinkDescription}>{description}</p>
+              </div>
+            ))}
+          </div>
+
+          <Link className={`button button-primary ${styles.menuLink}`} href={`/menu/#${labDrinks[active].id}`} aria-label="Выбрать в меню">
+            <span className={styles.fullLabel}>Выбрать в меню</span>
+            <span className={styles.shortLabel}>В меню</span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+          <div className={styles.controls}>
+            <button className={styles.control} type="button" aria-label="Предыдущий напиток" onClick={() => move(-1)}>
+              <ArrowLeft size={19} strokeWidth={1.7} aria-hidden="true" />
+            </button>
+            <button
+              className={styles.control} type="button"
+              aria-label={playing ? "Приостановить карусель" : "Запустить карусель"}
+              onClick={() => setPlaying(!playing)}
+            >
+              {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+            </button>
+            <button className={styles.control} type="button" aria-label="Следующий напиток" onClick={() => move(1)}>
+              <ArrowRight size={19} strokeWidth={1.7} aria-hidden="true" />
+            </button>
+            <p className={styles.counter} aria-hidden="true">{countLabel(active + 1)} / {countLabel(labDrinks.length)}</p>
+          </div>
+          <p className="sr-only" aria-live={playing ? "off" : "polite"} aria-atomic="true">{`${labDrinks[active].name}, ${active + 1} из ${labDrinks.length}`}</p>
+        </section>,
+        sidebarSlot,
+      )}
+
+      <div className={styles.cinnamon} style={{ backgroundImage: `url(${publicAsset("/images/drink-lab/cinnamon.webp")})` }} aria-hidden="true" />
+      <div className={styles.citrus} style={{ backgroundImage: `url(${publicAsset("/images/drink-lab/citrus.webp")})` }} aria-hidden="true" />
     </section>
   );
 }

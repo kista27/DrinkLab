@@ -72,7 +72,6 @@ export const items: readonly MenuItem[] = [
   { id: "lemon-cake", category: "bakery", name: "Лимонный кекс", description: "Масляный кекс с лимонной цедрой и глазурью.", portion: "1 кусок", price: 250, available: false },
 ];
 
-export const signatureDrinks = items.filter((item) => item.category === "signature");
 const rubles = new Intl.NumberFormat("ru-RU");
 
 export function formatPrice(price: number) {
